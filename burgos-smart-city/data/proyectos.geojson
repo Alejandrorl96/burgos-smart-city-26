@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "name": "proyectos_smart_city_burgos",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "videojuego-en-accion",
+        "titulo": "Videojuego en acción",
+        "categoria": "Educación",
+        "equipo": "Equipo Pixel · 5º Primaria",
+        "resumen": "Un videojuego que enseña a la ciudadanía a reciclar correctamente en los contenedores de Burgos.",
+        "url": "proyectos/videojuego-en-accion/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.70410, 42.34097]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "caminar-genera-energia",
+        "titulo": "Caminar genera energía",
+        "categoria": "Energía",
+        "equipo": "Equipo Voltio · 6º Primaria",
+        "resumen": "Baldosas piezoeléctricas en las calles peatonales que convierten los pasos en electricidad para el alumbrado.",
+        "url": "proyectos/_plantilla/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.69210, 42.34315]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "no-estamos-solos",
+        "titulo": "No estamos solos",
+        "categoria": "Inclusión",
+        "equipo": "Equipo Puente · 1º ESO",
+        "resumen": "Una app que conecta a personas mayores con voluntarios del barrio para acompañamiento y compañía.",
+        "url": "proyectos/_plantilla/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.69920, 42.34250]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "carril-bici-inteligente",
+        "titulo": "Carril bici inteligente",
+        "categoria": "Movilidad",
+        "equipo": "Equipo Rueda · 6º Primaria",
+        "resumen": "Sensores en el carril bici que avisan a los ciclistas de la calidad del aire y el tráfico en tiempo real.",
+        "url": "proyectos/_plantilla/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.69100, 42.34050]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "arboles-que-hablan",
+        "titulo": "Árboles que hablan",
+        "categoria": "Medio Ambiente",
+        "equipo": "Equipo Verde · 5º Primaria",
+        "resumen": "Sensores en los árboles del Paseo del Espolón que comparten datos sobre el CO₂ que absorben.",
+        "url": "proyectos/_plantilla/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.70090, 42.34160]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fuentes-conectadas",
+        "titulo": "Fuentes conectadas",
+        "categoria": "Agua",
+        "equipo": "Equipo Gota · 1º ESO",
+        "resumen": "Red de fuentes públicas con sensores de potabilidad y app para encontrar la más cercana.",
+        "url": "proyectos/_plantilla/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.70520, 42.34380]
+      }
+    }
+  ]
+}

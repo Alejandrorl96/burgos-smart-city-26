@@ -1,0 +1,27 @@
+Título: Videojuego en acción
+
+Temática: Educación y sensibilización
+
+Centro participante: CEIP San Agustín de Burgos
+
+Módulo/Curso/Etapa: 5º de Educación Primaria
+
+Descripción:
+Videojuego en acción es un proyecto que nace de una pregunta muy sencilla que nos hicimos en clase: ¿por qué en los contenedores del cole siempre hay cosas mal puestas? Nos dimos cuenta de que mucha gente, incluidos los adultos, no sabe con seguridad en qué contenedor va cada residuo. Los carteles son difíciles de leer y nadie los mira.
+
+Nuestra solución es un videojuego para móvil y tablet ambientado en las calles de Burgos. En la pantalla aparecen una calle y cuatro contenedores (amarillo, azul, verde y marrón). Desde arriba van cayendo objetos: una botella de plástico, un periódico, una cáscara de naranja, una lata de refresco, un brik de leche… El jugador tiene que arrastrar cada objeto al contenedor correcto antes de que llegue al suelo.
+
+Cada nivel aumenta la dificultad: caen más objetos, más rápido, y aparecen residuos especiales como aceite de cocina, ropa, pilas o electrodomésticos pequeños. Al cometer un error, el juego explica por qué ese residuo va en otro contenedor, así que cada fallo es un momento de aprendizaje.
+
+Hemos programado el juego con Scratch y diseñado todos los sprites con una tableta gráfica. También hicimos encuestas a familias del cole para saber qué residuos les generaban más dudas, y esos fueron los primeros que añadimos al juego.
+
+Creemos que aprender jugando es mucho más efectivo que leer un cartel. Nuestro juego puede usarse en colegios, en el Ayuntamiento, en centros cívicos o simplemente descargándolo desde casa. Cuanta más gente juegue, mejor reciclaremos entre todos.
+
+Ciudad inteligente:
+Una ciudad inteligente necesita ciudadanos que sepan actuar de forma responsable con los residuos. Si cada persona recicla bien, se reducen los costes de gestión de residuos, se contamina menos y se aprovechan mejor los materiales.
+
+Nuestro videojuego contribuye a ese objetivo de una forma directa: educa a la ciudadanía de todas las edades de manera entretenida y accesible, sin coste y sin barreras tecnológicas, ya que funciona en cualquier dispositivo conectado.
+
+A largo plazo, imaginamos que el Ayuntamiento de Burgos podría integrar el juego en sus campañas de sensibilización medioambiental, y que los datos de juego (qué residuos se confunden más) podrían ayudar a mejorar el diseño de los contenedores y las campañas de comunicación de la ciudad.
+
+Imagen: foto.jpg

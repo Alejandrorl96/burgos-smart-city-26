@@ -1,0 +1,590 @@
+:root{
+  /* ===== Paleta base · flotantes oscuros sobre mapa OSM claro ===== */
+  --bg: #1a1f2e;
+  --bg-2: #e8eaed;                        /* placeholder del mapa durante carga */
+  --glass: rgba(22, 26, 42, .86);
+  --glass-2: rgba(22, 26, 42, .76);
+  --border: rgba(255,255,255,.12);
+  --border-2: rgba(255,255,255,.20);
+  --text: rgba(255,255,255,.95);
+  --muted: rgba(255,255,255,.75);
+  --muted-2: rgba(255,255,255,.52);
+  --shadow:
+    0 4px 6px rgba(0,0,0,.08),
+    0 12px 40px rgba(0,0,0,.28),
+    0 0 0 .5px rgba(0,0,0,.10);
+
+  /* ===== Acentos · azul marino → tono OSM ===== */
+  --accent: #3b82f6;
+  --accent-2: #1d4ed8;
+  --accent-glow: rgba(59, 130, 246, .22);
+
+  /* ===== Colores de categoría — versión saturada/oscura
+         para que los pins sean legibles sobre fondo claro ===== */
+  --cat-medio-ambiente: #16a34a;   /* verde bosque */
+  --cat-energia:        #d97706;   /* ámbar */
+  --cat-movilidad:      #0369a1;   /* azul OSM-agua */
+  --cat-espacio-publico:#c2410c;   /* terracota */
+  --cat-educacion:      #7c3aed;   /* violeta */
+  --cat-agua:           #0891b2;   /* cian profundo */
+  --cat-inclusion:      #db2777;   /* rosa fuerte */
+  --cat-tecnologia:     #dc2626;   /* rojo */
+
+  --radius: 20px;
+  --radius-2: 14px;
+  --radius-3: 10px;
+
+  --font-display: "Bricolage Grotesque", "Manrope", sans-serif;
+  --font-body: "Manrope", "Segoe UI", sans-serif;
+}
+
+*{ box-sizing: border-box; }
+html, body{ height: 100%; margin: 0; }
+body{
+  font-family: var(--font-body);
+  /* Fondo claro coherente con OSM — sólo visible antes de que carguen los tiles */
+  background: #e8eaed;
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#map{ position: fixed; inset: 0; background: #e8eaed; }
+
+/* ============================================================
+   HUD SUPERIOR
+   ============================================================ */
+.hud-top{
+  position: fixed;
+  top: 14px; left: 14px; right: 14px;
+  z-index: 999;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.brand{
+  display:flex; align-items:center; gap: 12px;
+  padding: 10px 14px 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px);
+  min-width: 240px;
+}
+
+.brand-badge{
+  width: 40px; height: 40px;
+  border-radius: 13px;
+  display:flex; align-items:center; justify-content:center;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, .40), inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+.brand-title{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+}
+.brand-subtitle{
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted-2);
+  font-weight: 500;
+}
+
+/* Buscador */
+.hud-search{
+  position: relative;
+  display:flex; align-items:center; gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px);
+  min-width: 0;
+}
+.hud-search-icon{ color: var(--muted-2); flex-shrink:0; }
+.hud-search input{
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 12px 0;
+  outline: none;
+  font: 500 13.5px var(--font-body);
+}
+.hud-search input::placeholder{ color: rgba(255,255,255,.42); }
+
+.search-hint{
+  position: absolute;
+  bottom: -22px; left: 14px;
+  font-size: 11px;
+  color: var(--muted-2);
+  font-weight: 500;
+}
+
+/* Botones HUD */
+.hud-actions{ display:flex; gap: 10px; }
+
+.hud-btn{
+  width: 46px; height: 46px;
+  display:flex; align-items:center; justify-content:center;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  cursor: pointer;
+  backdrop-filter: blur(20px);
+  transition: transform .08s ease, border-color .15s ease, background .15s ease;
+}
+.hud-btn:hover{ border-color: var(--border-2); background: rgba(20,23,31,.88); }
+.hud-btn:active{ transform: translateY(1px); }
+
+.hud-btn-primary{
+  border-color: rgba(59, 130, 246, .50);
+  background: linear-gradient(135deg, rgba(59, 130, 246, .55), rgba(29, 78, 216, .35));
+  color: #fff;
+}
+
+/* ============================================================
+   FILTROS POR CATEGORÍA
+   ============================================================ */
+.hud-filters{
+  position: fixed;
+  top: 78px; left: 14px; right: 14px;
+  z-index: 998;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: none;
+}
+.hud-filters::-webkit-scrollbar{ display:none; }
+
+.chip{
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  color: var(--muted);
+  font: 600 12px var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s ease;
+  box-shadow: var(--shadow);
+}
+.chip:hover{ color: var(--text); border-color: var(--border-2); }
+.chip.active{
+  color: var(--text);
+  border-color: rgba(255,255,255,.32);
+  background: rgba(255,255,255,.08);
+}
+.chip-dot{
+  width: 9px; height: 9px;
+  border-radius: 999px;
+  background: var(--c, #fff);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.10);
+}
+
+/* ============================================================
+   PANEL LATERAL
+   ============================================================ */
+.panel{
+  position: fixed;
+  top: 138px; left: 14px;
+  width: 380px;
+  max-width: calc(100vw - 28px);
+  bottom: 14px;
+  z-index: 997;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--glass-2);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(22px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(0);
+  transition: transform .25s cubic-bezier(.4,0,.2,1), opacity .2s ease;
+}
+.panel.closed{
+  transform: translateX(-115%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panel-head{
+  display:flex; align-items: flex-start; justify-content: space-between;
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.18);
+}
+.panel-title{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -.01em;
+  line-height: 1;
+}
+.panel-subtitle{
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+  font-weight: 500;
+}
+.panel-meta{ display:flex; align-items:center; gap: 8px; }
+
+.pill{
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(0,0,0,.20);
+  color: rgba(255,255,255,.86);
+  font-variant-numeric: tabular-nums;
+}
+
+.icon-btn{
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(0,0,0,.20);
+  color: rgba(255,255,255,.78);
+  cursor: pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition: all .15s ease;
+}
+.icon-btn:hover{ background: rgba(0,0,0,.32); color: var(--text); border-color: rgba(255,255,255,.18); }
+
+.panel-body{ padding: 12px; overflow: auto; min-height: 0; flex: 1; }
+.list{ display:flex; flex-direction: column; gap: 10px; }
+
+/* ============================================================
+   CARDS DE PROYECTO
+   ============================================================ */
+.card{
+  position: relative;
+  border-radius: var(--radius-2);
+  border: 1px solid rgba(255,255,255,.10);
+  background: linear-gradient(180deg, rgba(255,255,255,.04) 0%, rgba(0,0,0,.20) 100%);
+  padding: 14px 14px 14px 16px;
+  cursor: pointer;
+  transition: all .18s ease;
+  overflow: hidden;
+}
+.card::before{
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--cardColor, #fff);
+  opacity: .85;
+}
+.card:hover{
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(0,0,0,.24) 100%);
+  border-color: rgba(255,255,255,.18);
+}
+.card.active{
+  border-color: rgba(59, 130, 246, .60);
+  background: linear-gradient(180deg, rgba(59, 130, 246, .12) 0%, rgba(0,0,0,.24) 100%);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .16);
+}
+.card h3{
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.25;
+  letter-spacing: -.005em;
+}
+.card .team{
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+  font-weight: 600;
+}
+.card p{
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.card-foot{
+  margin-top: 12px;
+  display:flex; align-items:center; justify-content: space-between;
+  gap: 10px;
+}
+.tag{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--cardColor, #fff) 35%, transparent);
+  background: color-mix(in srgb, var(--cardColor, #fff) 12%, transparent);
+  color: color-mix(in srgb, var(--cardColor, #fff) 90%, white);
+}
+.tag .tag-dot{
+  width: 6px; height: 6px;
+  border-radius: 999px;
+  background: var(--cardColor, #fff);
+}
+.card-link{
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #60a5fa;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: gap .15s ease;
+}
+.card-link:hover{ gap: 8px; text-decoration: underline; }
+
+.empty-state{
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted-2);
+}
+.empty-icon{ font-size: 32px; margin-bottom: 12px; opacity: .6; }
+.empty-state p{ font-size: 13px; margin: 0; }
+
+.panel-foot{
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 12px 16px;
+  background: rgba(0,0,0,.16);
+}
+.foot-note{ font-size: 11px; color: var(--muted-2); font-weight: 500; }
+.foot-note strong{ color: #60a5fa; font-weight: 800; letter-spacing: .02em; }
+
+/* ============================================================
+   HUD INFERIOR
+   ============================================================ */
+.hud-bottom{
+  position: fixed;
+  right: 14px; bottom: 14px;
+  z-index: 996;
+  pointer-events: none;
+}
+
+.status-card{
+  display:flex; align-items:center; gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(20px);
+}
+.status-dot{
+  width: 10px; height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+@keyframes pulse-soft{
+  0%,100%{ box-shadow: 0 0 0 4px var(--accent-glow); }
+  50%   { box-shadow: 0 0 0 8px rgba(59, 130, 246, .04); }
+}
+.status-line{ font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.status-strong{ color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.status-sub{ margin-top: 2px; font-size: 11px; color: var(--muted-2); }
+
+/* ============================================================
+   LEAFLET POLISH · mapa OSM claro
+   ============================================================ */
+.leaflet-control-zoom{ margin-top: 145px !important; }
+.leaflet-control-zoom a{
+  background: rgba(22, 26, 42, .92) !important;
+  color: rgba(255,255,255,.92) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  backdrop-filter: blur(12px);
+}
+.leaflet-control-zoom a:hover{
+  background: rgba(22, 26, 42, 1) !important;
+}
+.leaflet-control-attribution{
+  background: rgba(22, 26, 42, .80) !important;
+  color: rgba(255,255,255,.70) !important;
+  border-radius: 10px;
+  margin: 0 10px 10px 0 !important;
+  padding: 5px 10px !important;
+  border: 1px solid rgba(255,255,255,.10);
+  backdrop-filter: blur(12px);
+  font-size: 10.5px !important;
+}
+.leaflet-control-attribution a{ color: #60a5fa !important; }
+
+/* Popups */
+.leaflet-popup-content-wrapper{
+  background: rgba(22, 26, 42, .96) !important;
+  color: rgba(255,255,255,.94) !important;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 18px !important;
+  box-shadow:
+    0 4px 6px rgba(0,0,0,.10),
+    0 20px 60px rgba(0,0,0,.45),
+    0 0 0 .5px rgba(0,0,0,.12) !important;
+  backdrop-filter: blur(20px);
+  padding: 4px !important;
+}
+.leaflet-popup-tip{ background: rgba(22, 26, 42, .96) !important; }
+.leaflet-popup-close-button{ color: rgba(255,255,255,.55) !important; }
+.leaflet-popup-content{
+  margin: 14px 16px !important;
+  min-width: 220px;
+  max-width: 280px;
+}
+.leaflet-popup-content .popup-cat{
+  display: inline-flex; align-items:center; gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--popColor, #fff) 40%, transparent);
+  background: color-mix(in srgb, var(--popColor, #fff) 18%, transparent);
+  color: color-mix(in srgb, var(--popColor, #fff) 95%, white);
+}
+.leaflet-popup-content h3{
+  margin: 10px 0 4px !important;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+.leaflet-popup-content .popup-team{
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+  font-weight: 600;
+}
+.leaflet-popup-content p{
+  margin: 0 0 12px;
+  color: rgba(255,255,255,.78);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.popup-cta{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #fff !important;
+  font-weight: 800 !important;
+  font-size: 12px;
+  text-decoration: none !important;
+  transition: transform .12s ease, box-shadow .15s ease;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, .40);
+}
+.popup-cta:hover{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(29, 78, 216, .55); }
+.popup-cta svg{ transition: transform .15s ease; }
+.popup-cta:hover svg{ transform: translateX(3px); }
+
+/* ============================================================
+   PIN (gota invertida) · optimizado para mapa OSM claro
+   ============================================================ */
+.pin-wrap{ position: relative; width: 32px; height: 32px; }
+.pin-pulse{
+  position:absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--pin, #0369a1);
+  opacity: .30;
+  animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping{
+  0%   { transform: scale(.6); opacity: .50; }
+  80%  { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.pin-drop{
+  position: relative;
+  width: 28px; height: 28px;
+  margin: 2px;
+  background: var(--pin, #0369a1);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  /* Borde oscuro para contraste sobre el mapa claro */
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.90),
+    0 0 0 3.5px rgba(0,0,0,.28),
+    0 8px 20px rgba(0,0,0,.30);
+}
+.pin-drop::after{
+  content:"";
+  position:absolute;
+  width: 10px; height: 10px;
+  left: 50%; top: 50%;
+  transform: translate(-50%,-50%) rotate(45deg);
+  border-radius: 999px;
+  background: rgba(255,255,255,.96);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pin, #fff) 55%, black);
+}
+.leaflet-marker-icon:hover .pin-drop{
+  filter: brightness(1.1) saturate(1.15);
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.95),
+    0 0 0 3.5px rgba(0,0,0,.32),
+    0 12px 28px rgba(0,0,0,.40);
+}
+
+/* Dot en card */
+.dot{
+  width: 9px; height: 9px;
+  border-radius: 999px;
+  background: var(--dot, #fff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot, #fff) 20%, transparent);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 980px){
+  .hud-top{
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand actions"
+      "search search";
+  }
+  .brand{ grid-area: brand; min-width: 0; }
+  .hud-actions{ grid-area: actions; }
+  .hud-search{ grid-area: search; }
+
+  .hud-filters{ top: 140px; }
+  .panel{ left: 14px; right: 14px; width: auto; top: 198px; }
+  .leaflet-control-zoom{ margin-top: 205px !important; }
+  .hud-bottom{ display:none; }
+}
+
+@media (max-width: 480px){
+  .brand-subtitle{ display:none; }
+  .brand-title{ font-size: 13.5px; }
+}
